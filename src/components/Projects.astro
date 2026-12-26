@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Carousel from './Carousel.astro';
+import Cover from './Cover.astro';
+import { ui, projectPath, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+import { repos } from '../data/repos';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const projects = (await getCollection('projects', ({ id }) => id.startsWith(`${lang}/`))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const slug = (id: string) => id.split('/')[1]!;
+---
+
+<section class="wrap projects" id="proyectos" aria-labelledby="proyectos-t">
+  <Carousel lang={lang}>
+    <h2 slot="head" id="proyectos-t">{t.projects}</h2>
+    {projects.map(({ id, data }) => (
+      <li class="project">
+        {data.desktopImage
+          ? <Image class="thumb" src={data.desktopImage} alt={data.desktopAlt ?? ''} widths={[430, 860]} sizes="(min-width: 540px) 430px, 84vw" />
+          : <Cover kind={data.cover} />}
+        <div class="project-text">
+          <h3>{data.title}</h3>
+          <p class="meta">{data.context}{data.isPrivate && ` (${t.privateProject.toLowerCase()})`}</p>
+          <p>{data.summary}</p>
+          <p class="stack">{data.stack.join(', ')}</p>
+          {(data.url || data.repo || data.caseStudy) && (
+            <p class="links">
+              {data.caseStudy && <a href={projectPath(lang, slug(id))}>{t.caseStudy}</a>}
+              {data.url && <a href={data.url}>{t.visit}</a>}
+              {data.repo && <a href={data.repo}>{t.code}</a>}
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+  </Carousel>
+
+  <Carousel lang={lang}>
+    <Fragment slot="head">
+      <h3>{t.githubTitle}</h3>
+      <p>{t.githubText} <a href={profile.github}>{t.githubLink}</a></p>
+    </Fragment>
+    {repos.map((r) => (
+      <li class="repo">
+        <a href={r.url}>{r.name[lang]}</a>
+        <p>{r.text[lang]}</p>
+        <p class="stack">{r.stack}</p>
+      </li>
+    ))}
+  </Carousel>
+</section>

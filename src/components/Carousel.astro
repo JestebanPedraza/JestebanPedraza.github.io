@@ -1,0 +1,46 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+/** Fila desplazable: con el dedo, la barra o las flechas. */
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+
+<div class="carousel">
+  <div class="carousel-head">
+    <div><slot name="head" /></div>
+    <div class="arrows" hidden>
+      <button type="button" data-dir="-1" aria-label={t.previous}>
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      </button>
+      <button type="button" data-dir="1" aria-label={t.next}>
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      </button>
+    </div>
+  </div>
+  <ul class="track"><slot /></ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.carousel').forEach((carousel) => {
+    const track = carousel.querySelector<HTMLElement>('.track')!;
+    const arrows = carousel.querySelector<HTMLElement>('.arrows')!;
+    const [prev, next] = arrows.querySelectorAll('button');
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      arrows.hidden = max < 2;
+      prev!.disabled = track.scrollLeft < 2;
+      next!.disabled = track.scrollLeft > max - 2;
+    };
+    arrows.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      const card = track.firstElementChild;
+      if (!button || !card) return;
+      const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollBy({ left: Number(button.dataset.dir) * step, behavior: smooth ? 'smooth' : 'instant' });
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+  });
+</script>

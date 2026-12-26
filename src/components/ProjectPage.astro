@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { ui, homePath, projectPath, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+const { lang, project } = Astro.props as { lang: Lang; project: CollectionEntry<'projects'> };
+const { data } = project;
+const t = ui[lang];
+const slug = project.id.split('/')[1]!;
+const { Content } = await render(project);
+---
+
+<Base
+  lang={lang}
+  title={`${data.title} | ${profile.name}`}
+  description={data.summary}
+  paths={{ es: projectPath('es', slug), en: projectPath('en', slug) }}
+>
+  <article class="wrap case">
+    <a class="back" href={`${homePath[lang]}#proyectos`}>{t.back}</a>
+    <h1>{data.title}</h1>
+    <p class="intro">{data.summary}</p>
+    {data.url && <div class="actions"><a class="button" href={data.url}>{t.visit}</a></div>}
+    {data.desktopImage && (
+      <div class="shots">
+        <Image class="desktop" src={data.desktopImage} alt={data.desktopAlt ?? ''} widths={[480, 800, 1120, 1440]} sizes="(min-width: 1200px) 1000px, 88vw" loading="eager" />
+        {data.mobileImage && (
+          <Image class="mobile" src={data.mobileImage} alt={data.mobileAlt ?? ''} widths={[200, 400]} sizes="(min-width: 800px) 200px, 24vw" loading="eager" />
+        )}
+      </div>
+    )}
+    <div class="case-body">
+      <dl>
+        <dt>{t.stack}</dt><dd>{data.stack.join(', ')}</dd>
+      </dl>
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+</Base>

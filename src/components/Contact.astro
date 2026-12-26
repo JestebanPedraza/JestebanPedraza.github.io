@@ -1,0 +1,17 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+
+<section class="wrap contact" id="contacto" aria-labelledby="contacto-t">
+  <h2 id="contacto-t">{t.contact}</h2>
+  <p>{t.contactText}</p>
+  <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+  <p class="links">
+    <a href={profile.linkedin}>LinkedIn</a>
+    <a href={profile.github}>GitHub</a>
+    <a href={profile.cv} download>{t.downloadCv}</a>
+  </p>
+</section>

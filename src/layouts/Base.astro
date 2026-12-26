@@ -1,0 +1,113 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import { ui, homePath, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** Rutas de esta misma página en cada idioma. */
+  paths: Record<Lang, string>;
+  noindex?: boolean;
+}
+
+const { lang, paths, noindex = false } = Astro.props;
+const t = ui[lang];
+const { title = t.title, description = t.description } = Astro.props;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const abs = (path: string) => new URL(path, Astro.site).href;
+const home = homePath[lang];
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role[lang],
+  url: abs('/'),
+  email: `mailto:${profile.email}`,
+  sameAs: [profile.linkedin, profile.github],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && (
+      <>
+        <link rel="canonical" href={abs(paths[lang])} />
+        <link rel="alternate" hreflang="es" href={abs(paths.es)} />
+        <link rel="alternate" hreflang="en" href={abs(paths.en)} />
+        <link rel="alternate" hreflang="x-default" href={abs(paths.es)} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(paths[lang])} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
+    <meta property="og:image" content={abs(`/og-${lang}.png`)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+    <script is:inline>
+      // Antes de pintar, para que el tema guardado no parpadee.
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenido">{t.skip}</a>
+    <header class="site-header wrap">
+      <a class="brand" href={home}>{profile.name}</a>
+      <nav aria-label={t.nav.label}>
+        <a href={`${home}#servicios`}>{t.nav.services}</a>
+        <a href={`${home}#proyectos`}>{t.nav.projects}</a>
+        <a href={`${home}#experiencia`}>{t.nav.experience}</a>
+        <a href={`${home}#contacto`}>{t.nav.contact}</a>
+      </nav>
+      <div class="tools">
+        <a href={paths[other]} hreflang={other} lang={other}>{t.otherLang}</a>
+        <button type="button" id="theme" aria-label={t.theme} title={t.theme}>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+            <path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="wrap site-footer">
+      <span>{profile.name}</span>
+      <span>{profile.location}</span>
+    </footer>
+
+    <script>
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === 'dark'
+          : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try {
+          localStorage.setItem('theme', root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

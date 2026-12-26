@@ -1,0 +1,18 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+import { services } from '../data/services';
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<section class="wrap services" id="servicios" aria-labelledby="servicios-t">
+  <h2 id="servicios-t">{ui[lang].servicesTitle}</h2>
+  <ul>
+    {services.map((s) => (
+      <li>
+        <h3>{s.title[lang]}</h3>
+        <p>{s.text[lang]}</p>
+        <p class="stack">{s.tools}</p>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,47 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+import { jobs, education, languages } from '../data/experience';
+import { skills } from '../data/skills';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+
+<section class="wrap split" id="experiencia" aria-labelledby="experiencia-t">
+  <h2 id="experiencia-t">{t.experience}</h2>
+  <ol class="jobs timeline">
+    {jobs.map((job) => (
+      <li>
+        <h3>{job.url ? <a href={job.url}>{job.company}</a> : job.company}</h3>
+        <p class="meta">{job.role[lang]}{job.period && <><br />{job.period[lang]}</>}</p>
+        <ul>{job.points[lang].map((p) => <li>{p}</li>)}</ul>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="wrap split" aria-labelledby="stack-t">
+  <h2 id="stack-t">{t.skills}</h2>
+  <dl class="rows">
+    {skills.map((s) => (
+      <div><dt>{s.group[lang]}</dt><dd>{s.items.join(', ')}</dd></div>
+    ))}
+  </dl>
+</section>
+
+<section class="wrap split" aria-labelledby="educacion-t">
+  <h2 id="educacion-t">{t.education}</h2>
+  <dl class="rows">
+    {education.map((e) => (
+      <div><dt>{e.period}</dt><dd>{e.title[lang]}<span class="meta">{e.place}</span></dd></div>
+    ))}
+  </dl>
+</section>
+
+<section class="wrap split" aria-labelledby="idiomas-t">
+  <h2 id="idiomas-t">{t.languages}</h2>
+  <dl class="rows">
+    {languages.map((l) => (
+      <div><dt>{l.name[lang]}</dt><dd>{l.level[lang]}</dd></div>
+    ))}
+  </dl>
+</section>

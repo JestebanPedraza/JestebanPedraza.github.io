@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/foto.png';
+import { ui, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+
+<section class="hero wrap">
+  <div class="hero-grid">
+    <h1>{profile.name}</h1>
+    <Image class="photo" src={photo} alt={t.photoAlt} widths={[380, 760]} sizes="(min-width: 768px) 370px, 272px" loading="eager" fetchpriority="high" />
+    <div>
+      <p class="role">{profile.role[lang]}</p>
+      <p class="intro">{profile.intro[lang]}</p>
+      <div class="actions">
+        <a class="button" href="#contacto">{t.talk}</a>
+        <a class="button secondary" href="#proyectos">{t.seeProjects}</a>
+      </div>
+    </div>
+  </div>
+</section>

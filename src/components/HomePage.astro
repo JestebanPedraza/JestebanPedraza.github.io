@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Services from './Services.astro';
+import Projects from './Projects.astro';
+import Experience from './Experience.astro';
+import Contact from './Contact.astro';
+import { homePath, type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<Base lang={lang} paths={homePath}>
+  <Hero lang={lang} />
+  <Services lang={lang} />
+  <Projects lang={lang} />
+  <Experience lang={lang} />
+  <Contact lang={lang} />
+</Base>

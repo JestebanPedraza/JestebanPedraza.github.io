@@ -1,0 +1,83 @@
+export type Lang = 'es' | 'en';
+/** Texto disponible en ambos idiomas. */
+export type Localized<T = string> = Record<Lang, T>;
+
+export const homePath: Localized = { es: '/', en: '/en/' };
+
+export const projectPath = (lang: Lang, slug: string) =>
+  lang === 'es' ? `/proyectos/${slug}/` : `/en/projects/${slug}/`;
+
+export const ui = {
+  es: {
+    skip: 'Saltar al contenido',
+    nav: { label: 'Principal', services: 'Servicios', projects: 'Proyectos', experience: 'Experiencia', contact: 'Contacto' },
+    otherLang: 'English',
+    theme: 'Cambiar entre tema claro y oscuro',
+    title: 'Juan Esteban Pedraza, desarrollador backend e ingeniero de datos',
+    description:
+      'Soluciones tecnológicas a la medida: sistemas web, tiendas en línea, integraciones, automatización y datos. Cúcuta, Colombia.',
+    servicesTitle: 'Qué puedo hacer por ti',
+    talk: 'Hablemos',
+    photoAlt: 'Juan Esteban Pedraza, sonriente, con gafas y camisa azul clara',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    seeProjects: 'Ver proyectos',
+    downloadCv: 'Descargar HV',
+    cvNote: 'PDF, 2 páginas',
+    projects: 'Proyectos',
+    visit: 'Visitar sitio',
+    caseStudy: 'Leer el caso',
+    code: 'Ver código',
+    privateProject: 'Proyecto privado',
+    githubTitle: 'Más proyectos en mi GitHub',
+    githubText: 'Proyectos personales y de estudio, con el código abierto.',
+    githubLink: 'Ver perfil en GitHub',
+    experience: 'Experiencia',
+    skills: 'Stack',
+    education: 'Educación',
+    languages: 'Idiomas',
+    contact: 'Contacto',
+    contactText: '¿Tienes un proyecto en mente o buscas a alguien para tu equipo? Cuéntame qué necesitas.',
+    back: 'Volver a proyectos',
+    stack: 'Tecnologías',
+    notFound: 'Esta página no existe',
+    notFoundText: 'Puede que el enlace haya cambiado.',
+    goHome: 'Ir al inicio',
+  },
+  en: {
+    skip: 'Skip to content',
+    nav: { label: 'Main', services: 'Services', projects: 'Projects', experience: 'Experience', contact: 'Contact' },
+    otherLang: 'Español',
+    theme: 'Switch between light and dark theme',
+    title: 'Juan Esteban Pedraza, backend developer and data engineer',
+    description:
+      'Tailored technology solutions: web systems, online stores, integrations, automation and data. Cúcuta, Colombia.',
+    servicesTitle: 'What I can do for you',
+    talk: 'Let’s talk',
+    photoAlt: 'Juan Esteban Pedraza smiling, wearing glasses and a light blue shirt',
+    previous: 'Previous',
+    next: 'Next',
+    seeProjects: 'See projects',
+    downloadCv: 'Download CV',
+    cvNote: 'PDF, 2 pages, in Spanish',
+    projects: 'Projects',
+    visit: 'Visit site',
+    caseStudy: 'Read the case study',
+    code: 'View code',
+    privateProject: 'Private project',
+    githubTitle: 'More projects on my GitHub',
+    githubText: 'Personal and study projects, with open code.',
+    githubLink: 'View GitHub profile',
+    experience: 'Experience',
+    skills: 'Stack',
+    education: 'Education',
+    languages: 'Languages',
+    contact: 'Contact',
+    contactText: 'Have a project in mind, or looking for someone to join your team? Tell me what you need.',
+    back: 'Back to projects',
+    stack: 'Technologies',
+    notFound: 'This page does not exist',
+    notFoundText: 'The link may have changed.',
+    goHome: 'Go to the home page',
+  },
+} as const;
