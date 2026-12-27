@@ -5,6 +5,7 @@ category: backend
 context: CENS, 2026
 stack: [Java, Spring Boot, Angular, Oracle, JWT]
 order: 2
-cover: flow
+cover: system
+coverLabels: [Chatbot, Permissions, Forms, API, Oracle]
 isPrivate: true
 ---

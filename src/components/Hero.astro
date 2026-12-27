@@ -7,11 +7,11 @@ const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 ---
 
-<section class="hero wrap">
-  <div class="hero-grid">
+<section class="hero">
+  <div class="hero-grid wrap">
     <h1>{profile.name}</h1>
-    <Image class="photo" src={photo} alt={t.photoAlt} widths={[380, 760]} sizes="(min-width: 768px) 370px, 272px" loading="eager" fetchpriority="high" />
-    <div>
+    <Image class="photo" src={photo} alt={t.photoAlt} widths={[360, 560, 1060]} sizes="(min-width: 768px) 530px, 336px" loading="eager" fetchpriority="high" />
+    <div class="hero-text">
       <p class="role">{profile.role[lang]}</p>
       <p class="intro">{profile.intro[lang]}</p>
       <div class="actions">

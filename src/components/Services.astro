@@ -12,6 +12,7 @@ const { lang } = Astro.props as { lang: Lang };
         <h3>{s.title[lang]}</h3>
         <p>{s.text[lang]}</p>
         <p class="stack">{s.tools}</p>
+        <p class="proof">{ui[lang].example} <a href={s.proof.href[lang]}>{s.proof.label[lang]}</a></p>
       </li>
     ))}
   </ul>

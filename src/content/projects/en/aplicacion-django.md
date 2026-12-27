@@ -5,5 +5,7 @@ category: backend
 context: IF Goiano, 2024
 stack: [Python, Django, JavaScript, Bootstrap]
 order: 3
+cover: layers
+coverLabels: [Views, Serializers, Services, Models]
 isPrivate: true
 ---

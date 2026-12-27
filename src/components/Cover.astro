@@ -1,18 +1,33 @@
 ---
 /** Miniatura para proyectos sin captura pública. */
-const { kind } = Astro.props as { kind: 'app' | 'flow' | 'data' };
+const { kind, labels } = Astro.props as { kind: 'app' | 'system' | 'layers' | 'data'; labels: string[] };
 ---
 
 <svg class="thumb cover" viewBox="0 0 320 200" aria-hidden="true">
-  {kind === 'flow' && (
+  {kind === 'system' && (
     <g>
-      <path class="o" d="M70 60H250M160 60V130H220" />
-      <circle class="h" cx="70" cy="60" r="14" />
-      <circle class="f" cx="160" cy="60" r="14" />
-      <circle class="f" cx="250" cy="60" r="14" />
-      <rect class="f" x="206" y="112" width="68" height="36" rx="4" />
-      <rect class="o" x="46" y="100" width="84" height="60" rx="4" />
-      <path class="o" d="M58 118H118M58 130H118M58 142H94" />
+      <path class="o" d="M67 74V112M184 74V112M116 134H150M218 134H242" />
+      <rect class="o" x="18" y="36" width="98" height="38" rx="4" />
+      <rect class="o" x="138" y="36" width="92" height="38" rx="4" />
+      <rect class="f" x="18" y="112" width="98" height="44" rx="4" />
+      <rect class="h" x="150" y="112" width="68" height="44" rx="4" />
+      <rect class="f" x="242" y="112" width="62" height="44" rx="4" />
+      <text x="67" y="60">{labels[0]}</text>
+      <text x="184" y="60">{labels[1]}</text>
+      <text x="67" y="139">{labels[2]}</text>
+      <text class="on-h" x="184" y="139">{labels[3]}</text>
+      <text x="273" y="139">{labels[4]}</text>
+    </g>
+  )}
+  {kind === 'layers' && (
+    <g>
+      <path class="o" d="M160 26V174" />
+      {labels.map((label, i) => (
+        <g>
+          <rect class={i === 2 ? 'h' : 'f'} x="70" y={20 + i * 42} width="180" height="32" rx="4" />
+          <text class={i === 2 ? 'on-h' : undefined} x="160" y={41 + i * 42}>{label}</text>
+        </g>
+      ))}
     </g>
   )}
   {kind === 'app' && (

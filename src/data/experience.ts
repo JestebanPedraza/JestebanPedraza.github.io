@@ -2,6 +2,8 @@ import type { Localized } from '../i18n/ui';
 
 export interface Job {
   company: string;
+  /** Ancla para enlazar desde Servicios. */
+  id?: string;
   url?: string;
   role: Localized;
   period?: Localized;
@@ -17,13 +19,13 @@ export const jobs: Job[] = [
       es: [
         'Servicios con Java y Spring Boot bajo DDD y arquitectura hexagonal, y APIs REST orientadas a microservicios con CQRS.',
         'Migración de procesos de analítica desde un sistema legacy hacia Databricks y PySpark.',
-        'Pipelines y notebooks en capas Bronze, Silver y Gold, con modelado en estrella.',
+        'Pipelines y notebooks en capas Bronze, Silver y Gold, orquestados con Airflow y con modelado en estrella.',
         'Pruebas unitarias e integrales con JUnit, Mockito y ArchUnit, y entornos con Docker.',
       ],
       en: [
         'Java and Spring Boot services following DDD and hexagonal architecture, and microservice-oriented REST APIs with CQRS.',
         'Migration of analytics processes from a legacy system to Databricks and PySpark.',
-        'Pipelines and notebooks across Bronze, Silver and Gold layers, with star-schema modelling.',
+        'Pipelines and notebooks across Bronze, Silver and Gold layers, orchestrated with Airflow, with star-schema modelling.',
         'Unit and integration tests with JUnit, Mockito and ArchUnit, and Docker environments.',
       ],
     },
@@ -45,15 +47,18 @@ export const jobs: Job[] = [
   },
   {
     company: 'CENS',
+    id: 'cens-datos',
     role: { es: 'Analista de datos', en: 'Data analyst' },
     period: { es: 'Junio – diciembre de 2023 y junio – diciembre de 2025', en: 'June – December 2023 and June – December 2025' },
     points: {
       es: [
         'Automatización de procesos con Python, Pandas y SQL que redujo entre 3 y 4 días hábiles los tiempos de procesamiento.',
+        'Flujos automatizados con Power Automate y n8n.',
         'Dashboards en Power BI, transformación con Power Query y reportes automáticos con VBA.',
       ],
       en: [
         'Process automation with Python, Pandas and SQL that cut processing times by 3 to 4 business days.',
+        'Automated workflows with Power Automate and n8n.',
         'Power BI dashboards, Power Query transformations and automated reports with VBA.',
       ],
     },

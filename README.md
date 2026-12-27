@@ -50,7 +50,7 @@ caseStudy: true           # opcional: crea una página con el texto de abajo
 ```
 
 Las capturas van en `src/assets/projects/` y se enlazan con `desktopImage` y `mobileImage`. Sin captura, la
-miniatura usa un dibujo: `cover: app`, `flow` o `data`.
+miniatura usa un dibujo: `cover: app`, `data`, `system` o `layers` (estos dos con textos en `coverLabels`).
 
 ## Publicación
 

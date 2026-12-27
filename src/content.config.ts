@@ -14,7 +14,9 @@ const projects = defineCollection({
       stack: z.array(z.string()),
       order: z.number(),
       /** Dibujo de la miniatura cuando no hay captura. */
-      cover: z.enum(['app', 'flow', 'data']).default('app'),
+      cover: z.enum(['app', 'system', 'layers', 'data']).default('app'),
+      /** Textos del dibujo: 5 para `system`, 4 para `layers`. */
+      coverLabels: z.array(z.string()).default([]),
       /** Genera página propia con el cuerpo del Markdown. */
       caseStudy: z.boolean().default(false),
       /** Proyecto sin código ni sitio público. */
