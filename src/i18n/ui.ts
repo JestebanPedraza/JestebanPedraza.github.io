@@ -17,7 +17,7 @@ export const ui = {
     description:
       'Soluciones tecnológicas a la medida: sistemas web, tiendas en línea, integraciones, automatización y datos. Cúcuta, Colombia.',
     servicesTitle: 'Qué puedo hacer por ti',
-    example: 'Ejemplo:',
+    pauseMotion: 'Pausar animación',
     talk: 'Hablemos',
     photoAlt: 'Juan Esteban Pedraza, sonriente, con gafas y camisa azul clara',
     previous: 'Anterior',
@@ -54,7 +54,7 @@ export const ui = {
     description:
       'Tailored technology solutions: web systems, online stores, integrations, automation and data. Cúcuta, Colombia.',
     servicesTitle: 'What I can do for you',
-    example: 'Example:',
+    pauseMotion: 'Pause animation',
     talk: 'Let’s talk',
     photoAlt: 'Juan Esteban Pedraza smiling, wearing glasses and a light blue shirt',
     previous: 'Previous',

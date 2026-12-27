@@ -1,0 +1,84 @@
+---
+/**
+ * Chip detrás de la foto, con pistas de circuito que se encienden y se apagan.
+ * El chip ocupa de 0 a 400; las pistas salen de ese cuadro y .hero las recorta.
+ */
+interface Trace {
+  d: string;
+  /** Nodo donde termina la pista, si no sale de la pantalla. */
+  end?: [number, number];
+  /** Letra que la pista entrega en binario (ASCII) junto al nodo. */
+  byte?: string;
+  /** Pasa detrás del texto: se enciende con menos intensidad. */
+  quiet?: boolean;
+}
+
+const traces: Trace[] = [
+  // Derecha, detrás del nombre y el texto
+  { d: 'M400 50H430L640 -160H980', end: [980, -160], byte: 'U', quiet: true },
+  { d: 'M400 90H450L620 -80H1240L1300 -140H2200', quiet: true },
+  { d: 'M400 130H470L590 10H1010L1050 50H1120', end: [1120, 50], byte: 'A', quiet: true },
+  { d: 'M400 170H490L560 100H1300L1360 40H2200', quiet: true },
+  { d: 'M400 210H465', end: [465, 210] },
+  { d: 'M400 250H440', end: [440, 250] },
+  { d: 'M400 290H480L520 330H1000', end: [1000, 330], byte: 'N', quiet: true },
+  { d: 'M400 330H450L520 400H1160L1230 330H2200', quiet: true },
+  // Izquierda
+  { d: 'M0 70H-30L-150 -50H-1400' },
+  { d: 'M0 130H-50L-110 70H-260', end: [-260, 70] },
+  { d: 'M0 190H-1400' },
+  { d: 'M0 250H-60L-100 290H-220', end: [-220, 290] },
+  { d: 'M0 310H-40L-110 380H-1400' },
+  // Arriba
+  { d: 'M60 0V-30L-60 -150H-320', end: [-320, -150] },
+  { d: 'M120 0V-60L20 -160V-700' },
+  { d: 'M200 0V-110', end: [200, -110], byte: 'J' },
+  { d: 'M280 0V-50L340 -110V-700', quiet: true },
+  { d: 'M340 0V-20L470 -150V-260', end: [470, -260], quiet: true },
+  // Abajo: solo se ven en móvil
+  { d: 'M80 400V560L20 620V1400', quiet: true },
+  { d: 'M200 400V640', end: [200, 640], quiet: true },
+  { d: 'M320 400V520L390 590V1400', quiet: true },
+];
+const toBits = (letter: string) => letter.charCodeAt(0).toString(2).padStart(8, '0');
+// Iniciales en binario, una a cada lado de la foto.
+const chipBits = [['J', 34], ['P', 364]].flatMap(([letter, x]) =>
+  [...toBits(letter as string)].map((bit, i) => ({ bit, x: x as number, y: 58 + i * 36 })),
+);
+const pins = [50, 90, 130, 170, 210, 250, 290, 330];
+// Ritmo irregular pero fijo, para que no se enciendan todas a la vez.
+const timing = (i: number) => `--t:${6 + ((i * 7) % 5)}s;--d:-${((i * 37) % 100) / 10}s`;
+---
+
+<svg class="circuit" viewBox="0 0 400 400" aria-hidden="true">
+  <g class="off">
+    {traces.map((t) => <path d={t.d} />)}
+    {traces.map((t) => t.end && <circle cx={t.end[0]} cy={t.end[1]} r="7" />)}
+  </g>
+  {traces.map((t, i) => (
+    <g class:list={['on', { quiet: t.quiet }]} style={timing(i)}>
+      <path d={t.d} pathLength="100" />
+      {t.end && <circle cx={t.end[0]} cy={t.end[1]} r="7" />}
+      {t.end && t.byte && (
+        <text
+          x={t.byte === 'J' ? t.end[0] : t.end[0] + 18}
+          y={t.byte === 'J' ? t.end[1] - 20 : t.end[1] + 8}
+          text-anchor={t.byte === 'J' ? 'middle' : 'start'}
+        >{toBits(t.byte)}</text>
+      )}
+    </g>
+  ))}
+  <g class="pins">
+    {pins.map((p) => (
+      <>
+        <rect x="-14" y={p - 6} width="428" height="12" rx="2" />
+        <rect x={p - 6} y="-14" width="12" height="428" rx="2" />
+      </>
+    ))}
+  </g>
+  <rect class="chip" width="400" height="400" rx="16" />
+  <rect class="chip-edge" x="18" y="18" width="364" height="364" rx="8" />
+  <g class="bits">
+    {chipBits.map(({ bit, x, y }, i) => <text x={x} y={y} style={timing(i + 3)}>{bit}</text>)}
+  </g>
+</svg>

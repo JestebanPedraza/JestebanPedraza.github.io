@@ -10,7 +10,7 @@ const t = ui[lang];
   <h2 id="experiencia-t">{t.experience}</h2>
   <ol class="jobs timeline">
     {jobs.map((job) => (
-      <li id={job.id}>
+      <li>
         <h3>{job.url ? <a href={job.url}>{job.company}</a> : job.company}</h3>
         <p class="meta">{job.role[lang]}{job.period && <><br />{job.period[lang]}</>}</p>
         <ul>{job.points[lang].map((p) => <li>{p}</li>)}</ul>

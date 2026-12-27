@@ -18,7 +18,7 @@ const slug = (id: string) => id.split('/')[1]!;
   <Carousel lang={lang}>
     <h2 slot="head" id="proyectos-t">{t.projects}</h2>
     {projects.map(({ id, data }) => (
-      <li class="project" id={slug(id)}>
+      <li class="project">
         {data.desktopImage
           ? <Image class="thumb" src={data.desktopImage} alt={data.desktopAlt ?? ''} widths={[430, 860]} sizes="(min-width: 540px) 430px, 84vw" />
           : <Cover kind={data.cover} labels={data.coverLabels} />}

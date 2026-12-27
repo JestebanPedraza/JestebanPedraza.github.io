@@ -4,8 +4,6 @@ interface Service {
   title: Localized;
   text: Localized;
   tools: string;
-  /** Trabajo que respalda el servicio. */
-  proof: { label: Localized; href: Localized };
 }
 
 export const services: Service[] = [
@@ -16,10 +14,6 @@ export const services: Service[] = [
       en: 'Web applications that follow your actual process: requests, approvals, permissions and tracking in one place.',
     },
     tools: 'Java, Spring Boot, Django, Angular',
-    proof: {
-      label: { es: 'Gestión de casos jurídicos', en: 'Legal case management' },
-      href: { es: '#casos-juridicos', en: '#casos-juridicos' },
-    },
   },
   {
     title: { es: 'Sitios y tiendas en línea', en: 'Websites and online stores' },
@@ -28,10 +22,6 @@ export const services: Service[] = [
       en: 'Your business open around the clock, with catalog, payments and shipping set up and ready to sell.',
     },
     tools: 'WordPress, WooCommerce, React, Angular',
-    proof: {
-      label: { es: 'Repuestos Arenas', en: 'Repuestos Arenas' },
-      href: { es: '/proyectos/repuestos-arenas/', en: '/en/projects/repuestos-arenas/' },
-    },
   },
   {
     title: { es: 'APIs e integraciones', en: 'APIs and integrations' },
@@ -40,13 +30,6 @@ export const services: Service[] = [
       en: 'I connect your systems so they share information securely, with no copying data by hand.',
     },
     tools: 'REST, RabbitMQ, Power Automate, n8n',
-    proof: {
-      label: { es: 'API de reservas con microservicio', en: 'Booking API with a microservice' },
-      href: {
-        es: 'https://github.com/JestebanPedraza/reservas-salon',
-        en: 'https://github.com/JestebanPedraza/reservas-salon',
-      },
-    },
   },
   {
     title: { es: 'Ingeniería de datos', en: 'Data engineering' },
@@ -55,9 +38,5 @@ export const services: Service[] = [
       en: 'I gather, clean and automate your data so reports come out on time. At CENS, that saved 3 to 4 business days of processing.',
     },
     tools: 'Python, PySpark, Databricks, Airflow, SQL, Power BI',
-    proof: {
-      label: { es: 'Análisis de datos en CENS', en: 'Data analysis at CENS' },
-      href: { es: '#cens-datos', en: '#cens-datos' },
-    },
   }
 ];

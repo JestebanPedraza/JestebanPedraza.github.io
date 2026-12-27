@@ -2,8 +2,6 @@ import type { Localized } from '../i18n/ui';
 
 export interface Job {
   company: string;
-  /** Ancla para enlazar desde Servicios. */
-  id?: string;
   url?: string;
   role: Localized;
   period?: Localized;
@@ -47,7 +45,6 @@ export const jobs: Job[] = [
   },
   {
     company: 'CENS',
-    id: 'cens-datos',
     role: { es: 'Analista de datos', en: 'Data analyst' },
     period: { es: 'Junio – diciembre de 2023 y junio – diciembre de 2025', en: 'June – December 2023 and June – December 2025' },
     points: {
