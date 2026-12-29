@@ -1,0 +1,244 @@
+---
+/**
+ * La corriente del chip recorre la página al bajar: va por el margen, pasa por la
+ * línea de tiempo y termina subrayando el correo. Lo que toca queda encendido.
+ * Sin JavaScript, o con movimiento reducido, la página se ve completa y quieta.
+ */
+---
+
+<svg class="current" aria-hidden="true">
+  <path class="base"></path>
+  <path class="base on-panel"></path>
+  <g class="branches"></g>
+  <path class="live"></path>
+  <circle class="tip" r="4"></circle>
+</svg>
+
+<script>
+  type Point = [number, number];
+
+  const main = document.querySelector<HTMLElement>('main')!;
+  const svg = main.querySelector<SVGSVGElement>('.current')!;
+  const get = (selector: string) => main.querySelector<HTMLElement>(selector)!;
+  const all = (selector: string) => [...main.querySelectorAll<HTMLElement>(selector)];
+
+  const [base, basePanel] = svg.querySelectorAll<SVGPathElement>('.base');
+  const live = svg.querySelector<SVGPathElement>('.live')!;
+  const tip = svg.querySelector<SVGCircleElement>('.tip')!;
+  const branches = svg.querySelector<SVGGElement>('.branches')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let points: Point[] = [];
+  let total = 0;
+  /** Largo encendido, largo al que va, y la altura máxima a la que ha llegado. */
+  let length = 0;
+  let target = 0;
+  let reached = 0;
+  /** Lo que se enciende cuando la corriente llega a cierto largo. */
+  let stops: { at: number; el: Element }[] = [];
+
+  /** Posición dentro de main, sin contar los `translate` de los títulos. */
+  function box(el: HTMLElement) {
+    let left = 0;
+    let top = 0;
+    for (let node: HTMLElement | null = el; node && node !== main; node = node.offsetParent as HTMLElement | null) {
+      left += node.offsetLeft;
+      top += node.offsetTop;
+    }
+    return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+  }
+
+  const toPath = (list: Point[]) => 'M' + list.map((p) => p.join(' ')).join('L');
+  const distance = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+  /** Largo de la pista al llegar a la altura `y`. La pista nunca sube. */
+  function lengthAt(y: number) {
+    let sum = 0;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1]!;
+      const b = points[i]!;
+      if (b[1] > y) return y > a[1] ? sum + (distance(a, b) * (y - a[1])) / (b[1] - a[1]) : sum;
+      sum += distance(a, b);
+    }
+    return sum;
+  }
+
+  function pointAt(at: number): Point {
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1]!;
+      const b = points[i]!;
+      const d = distance(a, b);
+      if (d > 0 && at <= d) return [a[0] + ((b[0] - a[0]) * at) / d, a[1] + ((b[1] - a[1]) * at) / d];
+      at -= d;
+    }
+    return points.at(-1)!;
+  }
+
+  /** Cambia de carril por la franja vacía entre `top` y `bottom`, con esquinas a 45°. */
+  function cross(x: number, top: number, bottom: number) {
+    const from = points.at(-1)![0];
+    const side = Math.sign(x - from);
+    const y = (top + bottom) / 2;
+    const corner = Math.min(16, Math.abs(x - from) / 2, (bottom - top) / 2);
+    points.push([from, y - corner], [from + side * corner, y], [x - side * corner, y], [x, y + corner]);
+  }
+
+  function addBranch(tag: 'path' | 'circle', attrs: Record<string, string | number>, at: number, delay = 0) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, String(value));
+    el.style.setProperty('--delay', `${delay}ms`);
+    // Si la corriente ya pasó, nace encendida para no repetir la transición.
+    if (length > 0 && at <= length) el.classList.add('lit');
+    else stops.push({ at, el });
+    branches.append(el);
+  }
+
+  /** Dónde corta el borde del inicio la pista que baja del chip (ver Circuit.astro). */
+  function chipExit(bottom: number) {
+    const chip = main.querySelector('.circuit')!.getBoundingClientRect();
+    const origin = main.getBoundingClientRect();
+    const scale = chip.width / 400;
+    const y = (bottom - (chip.top - origin.top)) / scale;
+    const x = 80 - Math.min(60, Math.max(0, y - 560));
+    return chip.left - origin.left + x * scale;
+  }
+
+  function build() {
+    const hero = box(get('.hero'));
+    const services = box(get('.services'));
+    const projects = box(get('.projects'));
+    const experience = box(get('#experiencia'));
+    const title = box(get('#experiencia h2'));
+    const timeline = box(get('.timeline'));
+    const background = box(get('.background'));
+    const contact = box(get('.contact'));
+    const email = box(get('.email'));
+
+    const edge = services.left;
+    const rail = edge - Math.min(40, edge * 0.55);
+    const stacked = timeline.top > title.top + 5;
+
+    points = [[chipExit(hero.bottom), hero.bottom]];
+    cross(rail, hero.bottom, services.top);
+    cross(timeline.left + 7.5, stacked ? title.bottom : projects.bottom, stacked ? timeline.top : experience.top);
+    cross(rail, experience.bottom, background.top);
+    const outside = points.length;
+    const line = email.bottom + 2;
+    const corner = Math.min(16, edge - rail);
+    points.push([rail, contact.top], [rail, line - corner], [rail + corner, line], [email.right, line]);
+
+    total = points.slice(1).reduce((sum, p, i) => sum + distance(points[i]!, p), 0);
+    length = target = still ? total : lengthAt(reached);
+    live.setAttribute('d', toPath(points));
+    let off = toPath(points.slice(0, outside + 1));
+    let offPanel = toPath(points.slice(outside));
+
+    stops = [];
+    branches.replaceChildren();
+
+    // Un nodo junto a cada título.
+    const nodeX = edge - rail > 30 ? edge - 18 : rail;
+    all('.services h2, .carousel-head h2, .carousel-head h3, .background > :first-child > h2, .contact h2').forEach((el) => {
+      const y = box(el).top + parseFloat(getComputedStyle(el).lineHeight) / 2;
+      const className = y > contact.top ? 'on-panel' : '';
+      const from = y - (nodeX - rail);
+      const at = lengthAt(from);
+      if (nodeX > rail) {
+        const d = toPath([[rail, from], [nodeX, y]]);
+        if (className) offPanel += d;
+        else off += d;
+        addBranch('path', { d, pathLength: 1 }, at);
+      }
+      addBranch('circle', { class: className, cx: nodeX, cy: y, r: 5 }, at, nodeX > rail ? 160 : 0);
+    });
+
+    // La corriente entra por el borde de cada servicio y sigue al de al lado.
+    let previous: ReturnType<typeof box> | undefined;
+    let column = 0;
+    all('.services li').forEach((el) => {
+      const item = box(el);
+      const sameRow = previous?.top === item.top;
+      column = sameRow ? column + 1 : 0;
+      const y = item.top + 2;
+      const at = lengthAt(y);
+      const start = sameRow ? previous!.right : rail;
+      const d = toPath([[start, y], [item.left, y]]);
+      off += d;
+      addBranch('path', { d, pathLength: 1 }, at, column * 420);
+      el.style.setProperty('--delay', `${column * 420 + 120}ms`);
+      stops.push({ at, el });
+      previous = item;
+    });
+
+    all('.timeline > li').forEach((el) => stops.push({ at: lengthAt(box(el).top + 12), el }));
+    stops.push({ at: total - 1, el: get('.email') });
+
+    base!.setAttribute('d', off);
+    basePanel!.setAttribute('d', offPanel);
+    draw();
+  }
+
+  function draw() {
+    live.style.strokeDasharray = `${length} ${total + 1}`;
+    const [x, y] = pointAt(length);
+    tip.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    svg.classList.toggle('running', length > 0 && length < total - 1);
+    stops = stops.filter(({ at, el }) => {
+      if (length < at || length === 0) return true;
+      el.classList.add('lit');
+      return false;
+    });
+  }
+
+  let frame = 0;
+  let last = 0;
+  function tick(now: number) {
+    const dt = Math.min(Math.max(now - last, 0), 50) / 1000;
+    last = now;
+    length += (target - length) * (1 - Math.exp(-dt * 7));
+    if (target - length < 0.5) length = target;
+    draw();
+    frame = length < target ? requestAnimationFrame(tick) : 0;
+  }
+
+  /** La corriente va por delante de la lectura y llega al final junto con la página. */
+  function measure() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const progress = max > 0 ? Math.min(scrollY / max, 1) : 1;
+    const y = innerHeight * (0.6 + 0.4 * progress) - main.getBoundingClientRect().top;
+    reached = Math.max(reached, y);
+  }
+
+  function onScroll() {
+    measure();
+    target = lengthAt(reached);
+    if (frame || target <= length) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  main.classList.add('powered');
+  measure();
+  // También avisa al empezar, y cuando cargan la fuente o las imágenes.
+  const resize = new ResizeObserver(build);
+  resize.observe(main);
+  resize.observe(get('.email'));
+
+  if (!still) {
+    addEventListener('scroll', onScroll, { passive: true });
+
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach(({ isIntersecting, target: title }) => {
+        if (!isIntersecting) return;
+        title.classList.add('in');
+        observer.unobserve(title);
+      }),
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    all('section:not(.hero) h2').forEach((title) => {
+      if (title.getBoundingClientRect().top < innerHeight) return;
+      title.classList.add('rise');
+      observer.observe(title);
+    });
+  }
+</script>
